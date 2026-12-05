@@ -7,6 +7,13 @@
       "amount": 1000,
       "method": "M-Pesa",
       "note": "Paid"
+    },
+    {
+      "id": "emxacqf1m",
+      "date": "2026-11-07",
+      "amount": 1000,
+      "method": "M-Pesa",
+      "note": "paid"
     }
   ]
 }
