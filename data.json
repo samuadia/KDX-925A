@@ -35,6 +35,20 @@
       "amount": 0,
       "method": "Other",
       "note": "not paid"
+    },
+    {
+      "id": "emxaec5zv",
+      "date": "2026-11-01",
+      "amount": 0,
+      "method": "Other",
+      "note": "NOT PAID"
+    },
+    {
+      "id": "emxaectkk",
+      "date": "2026-11-05",
+      "amount": 500,
+      "method": "M-Pesa",
+      "note": "PARTIAL PAYMENT"
     }
   ]
 }
