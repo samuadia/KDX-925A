@@ -2,11 +2,11 @@
   "currency": "KES",
   "entries": [
     {
-      "id": "emxaaq71h",
+      "id": "emxabs41b",
       "date": "2026-12-05",
       "amount": 1000,
       "method": "M-Pesa",
-      "note": "paid"
+      "note": "Paid"
     }
   ]
 }
