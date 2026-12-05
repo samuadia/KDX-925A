@@ -28,6 +28,13 @@
       "amount": 1000,
       "method": "M-Pesa",
       "note": "paid"
+    },
+    {
+      "id": "emxadniuu",
+      "date": "2026-12-04",
+      "amount": 0,
+      "method": "Other",
+      "note": "not paid"
     }
   ]
 }
