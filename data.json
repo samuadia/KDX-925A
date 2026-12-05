@@ -1,0 +1,12 @@
+{
+  "currency": "KES",
+  "entries": [
+    {
+      "id": "emxaaq71h",
+      "date": "2026-12-05",
+      "amount": 1000,
+      "method": "M-Pesa",
+      "note": "paid"
+    }
+  ]
+}
