@@ -21,6 +21,13 @@
       "amount": 1000,
       "method": "M-Pesa",
       "note": "paid"
+    },
+    {
+      "id": "emxadeatg",
+      "date": "2026-11-10",
+      "amount": 1000,
+      "method": "M-Pesa",
+      "note": "paid"
     }
   ]
 }
