@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KDX 925A – Daily Payments Journal</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#1c2522;--mute:#697773;--line:#e2e8e4;--acc:#0f766e;--accbg:#d8f0ec;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#111714;--card:#1a2420;--ink:#e6eeea;--mute:#93a39c;--line:#2a3631;--acc:#4fd1c1;--accbg:#173733;--on:#06201c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:0;letter-spacing:.5px}
+.sub{color:var(--mute);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-block;background:var(--accbg);color:var(--acc);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat span{display:block;color:var(--mute);font-size:12px}
+.stat b{font-size:17px}
+.pos{color:var(--acc)}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:6px}
+.nav h2{font-size:17px;margin:0;flex:1;text-align:center}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--acc);color:var(--on);border:0;border-radius:10px;padding:9px 14px;font-weight:600}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wd{text-align:center;font-size:11px;color:var(--mute);padding:2px 0}
+.cell{min-height:58px;border:1px solid var(--line);background:transparent;border-radius:10px;padding:4px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.cell.off{border:0}
+.cell b{font-size:12px}
+.cell i{font-style:normal;font-size:10.5px;color:var(--acc);font-weight:600}
+.cell.today b{color:var(--acc);text-decoration:underline}
+.cell.sel{background:var(--accbg);border-color:var(--acc)}
+.entry{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.entry:first-of-type{border-top:0}
+.entry .m{flex:1;min-width:0}
+.entry .t{font-weight:600}
+.entry .d{color:var(--mute);font-size:12.5px;overflow-wrap:anywhere}
+.amt{font-weight:700;white-space:nowrap}
+.acts{display:flex;gap:6px;margin-top:6px}
+.acts button{font-size:12px;padding:3px 9px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.full{grid-column:1/-1}
+label{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.empty{color:var(--mute);padding:14px 0;text-align:center}
+.note{background:var(--accbg);color:var(--acc);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:13px;max-width:90vw}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app"></div></div>
+<script>
+const METH = ['Cash','M-Pesa','Bank transfer','Card','Other'];
+const CURS = ['KES','USD','UGX','TZS','NGN','GBP','EUR','ZAR'];
+const KEY = 'kdx925a-draft', TOK = 'kdx925a-token', REPO = 'kdx925a-repo', EDIT = 'kdx925a-edit';
+const ls = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  del: k => { try { localStorage.removeItem(k); } catch (e) {} }
+};
+if (location.hash === '#edit') ls.set(EDIT, '1');
+const editMode = ls.get(EDIT) === '1';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ds = (y, m, d) => y + '-' + pad(m + 1) + '-' + pad(d);
+const now = new Date(), todayS = ds(now.getFullYear(), now.getMonth(), now.getDate());
+let S = {currency: 'KES', entries: []}, published = '', sel = todayS, vy = now.getFullYear(), vm = now.getMonth();
+let editId = null, delId = null, toastMsg = '';
+
+const money = n => { try { return new Intl.NumberFormat(undefined, {style:'currency', currency:S.currency}).format(n); } catch (e) { return Number(n).toFixed(2); } };
+const compact = n => { try { return new Intl.NumberFormat(undefined, {notation:'compact', maximumFractionDigits:1}).format(n); } catch (e) { return Math.round(n); } };
+const sum = a => a.reduce((s, e) => s + e.amount, 0);
+const longDate = k => new Date(k + 'T12:00:00').toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+const dirty = () => JSON.stringify(S) !== published;
+
+function toast(m) { toastMsg = m; render(); setTimeout(() => { toastMsg = ''; render(); }, 3500); }
+function persist() { ls.set(KEY, JSON.stringify(S)); }
+
+function render() {
+  const mp = vy + '-' + pad(vm + 1);
+  const mE = S.entries.filter(e => e.date.startsWith(mp));
+  const lead = (new Date(vy, vm, 1).getDay() + 6) % 7, dim = new Date(vy, vm + 1, 0).getDate();
+  let cells = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w => '<div class="wd">' + w + '</div>').join('');
+  for (let i = 0; i < 42; i++) {
+    if (i >= lead + dim && i % 7 === 0) break;
+    const d = i - lead + 1;
+    if (d < 1 || d > dim) { cells += '<div class="cell off"></div>'; continue; }
+    const k = ds(vy, vm, d), t = sum(S.entries.filter(e => e.date === k));
+    cells += '<button class="cell' + (k === sel ? ' sel' : '') + (k === todayS ? ' today' : '') + '" data-act="pick" data-d="' + k + '"><b>' + d + '</b>' + (t ? '<i>' + compact(t) + '</i>' : '') + '</button>';
+  }
+  const monthName = new Date(vy, vm, 1).toLocaleDateString(undefined, {month:'long', year:'numeric'});
+  const dE = S.entries.filter(e => e.date === sel);
+  const list = dE.length ? dE.map(e => '<div class="entry"><div class="m"><div class="t">' + esc(e.method) + '</div>' + (e.note ? '<div class="d">' + esc(e.note) + '</div>' : '') +
+      (editMode ? '<div class="acts"><button class="ghost" data-act="edit" data-id="' + e.id + '">' + (e.id === editId ? 'Editing…' : 'Edit') + '</button><button class="ghost" data-act="del" data-id="' + e.id + '">' + (delId === e.id ? 'Tap again to delete' : 'Delete') + '</button></div>' : '') +
+      '</div><div class="amt">' + money(e.amount) + '</div></div>').join('') : '<div class="empty">No payments recorded for this day.</div>';
+  const ee = S.entries.find(e => e.id === editId) || {};
+  const form = editMode ? '<div class="form">' +
+    '<div><label>Amount</label><input id="f-amt" type="number" inputmode="decimal" step="0.01" min="0" value="' + (ee.amount ?? '') + '"></div>' +
+    '<div><label>Date</label><input id="f-date" type="date" value="' + (ee.date || sel) + '"></div>' +
+    '<div class="full"><label>Payment method</label><select id="f-met">' + METH.map(c => '<option' + (c === ee.method ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>' +
+    '<div class="full"><label>Note (optional)</label><input id="f-note" value="' + esc(ee.note) + '" placeholder="e.g. Paid, Not paid"></div>' +
+    '<div class="full" style="display:flex;gap:8px"><button class="btn" data-act="save" style="flex:1">' + (editId ? 'Update entry' : 'Add entry') + '</button>' + (editId ? '<button class="ghost" data-act="cancel">Cancel</button>' : '') + '</div></div>' : '';
+
+  document.getElementById('app').innerHTML =
+    '<div class="top"><div><h1>KDX 925A</h1><div class="sub">Daily Payments Journal</div></div><div class="tools">' +
+    '<span class="badge">' + (editMode ? 'Edit mode' : 'View only') + '</span>' +
+    (editMode ? '<select id="cur" style="width:auto">' + CURS.map(c => '<option' + (c === S.currency ? ' selected' : '') + '>' + c + '</option>').join('') + '</select>' +
+      '<button class="btn" data-act="push">Save to GitHub' + (dirty() ? ' •' : '') + '</button>' : '') +
+    '<button class="ghost" data-act="csv">Export CSV</button>' +
+    (editMode ? '<button class="ghost" data-act="json">Download data.json</button><button class="ghost" data-act="exit">Exit edit mode</button>' : '') +
+    '</div></div>' +
+    (editMode && dirty() ? '<div class="note">You have changes that are not saved to GitHub yet. Tap “Save to GitHub” so viewers can see them.</div>' : '') +
+    '<div class="stats"><div class="stat"><span>Total · month</span><b class="pos">' + money(sum(mE)) + '</b></div><div class="stat"><span>Total · selected day</span><b>' + money(sum(dE)) + '</b></div><div class="stat"><span>Entries · month</span><b>' + mE.length + '</b></div></div>' +
+    '<div class="grid"><div class="card"><div class="nav"><button class="ghost" data-act="prev">‹</button><h2>' + monthName + '</h2><button class="ghost" data-act="today">Today</button><button class="ghost" data-act="next">›</button></div><div class="cal">' + cells + '</div></div>' +
+    '<div class="card"><div class="nav"><h2 style="text-align:left">' + longDate(sel) + '</h2></div><div class="sub" style="margin-bottom:6px">Day total: <b>' + money(sum(dE)) + '</b></div>' + list + form + '</div></div>' +
+    (toastMsg ? '<div id="toast">' + esc(toastMsg) + '</div>' : '');
+}
+
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+async function pushGithub() {
+  let tok = ls.get(TOK);
+  if (!tok) {
+    tok = (prompt('Paste your GitHub token (fine-grained, this repo only, Contents: Read and write):') || '').trim();
+    if (!tok) return;
+    ls.set(TOK, tok);
+  }
+  let repo = ls.get(REPO);
+  if (!repo) {
+    const m = location.hostname.match(/^(.+)\.github\.io$/), seg = location.pathname.split('/')[1];
+    repo = (m && seg) ? m[1] + '/' + seg : (prompt('GitHub repository as owner/name (e.g. yourname/kdx-925a):') || '').trim();
+    if (!repo) return;
+    ls.set(REPO, repo);
+  }
+  const url = 'https://api.github.com/repos/' + repo + '/contents/data.json';
+  const h = {Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json'};
+  try {
+    let sha;
+    const g = await fetch(url, {headers: h, cache: 'no-store'});
+    if (g.ok) sha = (await g.json()).sha;
+    else if (g.status !== 404) throw {status: g.status};
+    const body = {message: 'Update payments journal', content: btoa(unescape(encodeURIComponent(JSON.stringify(S, null, 2) + '\n'))), sha};
+    const p = await fetch(url, {method: 'PUT', headers: h, body: JSON.stringify(body)});
+    if (!p.ok) throw {status: p.status};
+    published = JSON.stringify(S); ls.del(KEY);
+    toast('Saved to GitHub. Viewers will see it in about a minute.');
+  } catch (e) {
+    if (e && e.status === 401) { ls.del(TOK); toast('GitHub rejected the token. Tap Save to GitHub and paste a new one.'); }
+    else if (e && (e.status === 404 || e.status === 403)) { ls.del(REPO); toast('Could not write to the repo. Check the repo name and the token’s Contents permission.'); }
+    else toast('Could not reach GitHub. Check your internet and try again.');
+  }
+}
+
+document.getElementById('app').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'pick') { sel = b.dataset.d; editId = null; delId = null; render(); }
+  else if (a === 'prev') { vm--; if (vm < 0) { vm = 11; vy--; } render(); }
+  else if (a === 'next') { vm++; if (vm > 11) { vm = 0; vy++; } render(); }
+  else if (a === 'today') { sel = todayS; vy = now.getFullYear(); vm = now.getMonth(); render(); }
+  else if (a === 'cancel') { editId = null; render(); }
+  else if (a === 'exit') { ls.del(EDIT); location.hash = ''; location.reload(); }
+  else if (!editMode && a !== 'csv') return;
+  else if (a === 'edit') { editId = b.dataset.id; render(); }
+  else if (a === 'del') {
+    if (delId === b.dataset.id) { S.entries = S.entries.filter(x => x.id !== delId); delId = null; persist(); render(); }
+    else { delId = b.dataset.id; render(); setTimeout(() => { if (delId) { delId = null; render(); } }, 3000); }
+  }
+  else if (a === 'save') {
+    const amount = parseFloat(document.getElementById('f-amt').value), date = document.getElementById('f-date').value;
+    if (!(amount >= 0) || !date) { toast('Add an amount and a date'); return; }
+    const rec = {id: editId || 'e' + Date.now().toString(36), date, amount, method: document.getElementById('f-met').value, note: document.getElementById('f-note').value.trim()};
+    if (editId) S.entries = S.entries.map(x => x.id === editId ? rec : x); else S.entries.push(rec);
+    sel = date; vy = +date.slice(0, 4); vm = +date.slice(5, 7) - 1; editId = null;
+    persist(); render();
+  }
+  else if (a === 'push') pushGithub();
+  else if (a === 'json') download('data.json', JSON.stringify(S, null, 2) + '\n', 'application/json');
+  else if (a === 'csv') {
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const rows = [['Date','Method','Amount','Note'].join(',')].concat([...S.entries].sort((x, y) => x.date.localeCompare(y.date)).map(e => [e.date, q(e.method), e.amount, q(e.note)].join(',')));
+    download('kdx-925a-payments.csv', rows.join('\n'), 'text/csv');
+  }
+});
+document.getElementById('app').addEventListener('change', ev => {
+  if (editMode && ev.target.id === 'cur') { S.currency = ev.target.value; persist(); render(); }
+});
+
+(async () => {
+  try { const r = await fetch('data.json?' + Date.now(), {cache: 'no-store'}); if (r.ok) S = await r.json(); } catch (e) {}
+  if (!Array.isArray(S.entries)) S.entries = [];
+  published = JSON.stringify(S);
+  if (editMode) { const d = ls.get(KEY); if (d) { try { S = JSON.parse(d); } catch (e) {} } }
+  render();
+})();
+</script>
+</body>
+</html>
