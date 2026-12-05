@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KDX 925A – Daily Payments Journal</title>
 <style>
-:root{--bg:#f4f6f3;--card:#fff;--ink:#1c2522;--mute:#697773;--line:#e2e8e4;--acc:#0f766e;--accbg:#d8f0ec;--on:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#111714;--card:#1a2420;--ink:#e6eeea;--mute:#93a39c;--line:#2a3631;--acc:#4fd1c1;--accbg:#173733;--on:#06201c}}
+:root{--bg:#f4f6f3;--card:#fff;--ink:#1c2522;--mute:#697773;--line:#e2e8e4;--acc:#0f766e;--accbg:#d8f0ec;--on:#fff;--paid:#d9f5e0;--paidb:#a9dfb9;--paidt:#146c3a;--np:#fde3e1;--npb:#f2b5af;--npt:#b3382c;--part:#ffe9d2;--partb:#f6c28f;--partt:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#111714;--card:#1a2420;--ink:#e6eeea;--mute:#93a39c;--line:#2a3631;--acc:#4fd1c1;--accbg:#173733;--on:#06201c;--paid:#163a27;--paidb:#2a6b47;--paidt:#6fdc9d;--np:#41201e;--npb:#7a3a35;--npt:#ff9d90;--part:#40291a;--partb:#80512b;--partt:#ffb877}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:16px}
@@ -33,9 +33,21 @@ button{font:inherit;cursor:pointer}
 .cell{min-height:58px;border:1px solid var(--line);background:transparent;border-radius:10px;padding:4px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:1px;overflow:hidden}
 .cell.off{border:0}
 .cell b{font-size:12px}
-.cell i{font-style:normal;font-size:10.5px;color:var(--acc);font-weight:600}
+.cell i{font-style:normal;font-size:10.5px;font-weight:600;line-height:1.2}
+.cell.paid{background:var(--paid);border-color:var(--paidb)}
+.cell.paid i{color:var(--paidt)}
+.cell.np{background:var(--np);border-color:var(--npb)}
+.cell.np i{color:var(--npt)}
+.cell.part{background:var(--part);border-color:var(--partb)}
+.cell.part i{color:var(--partt)}
+.legend{display:none;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mute)}
+.legend span:before{content:'';display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:1px solid var(--line)}
+.legend .g:before{background:var(--paid);border-color:var(--paidb)}
+.legend .r:before{background:var(--np);border-color:var(--npb)}
+.legend .o:before{background:var(--part);border-color:var(--partb)}
+@media (prefers-color-scheme:dark){.legend{display:flex}}
 .cell.today b{color:var(--acc);text-decoration:underline}
-.cell.sel{background:var(--accbg);border-color:var(--acc)}
+.cell.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .entry{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
 .entry:first-of-type{border-top:0}
 .entry .m{flex:1;min-width:0}
@@ -77,6 +89,7 @@ let editId = null, delId = null, toastMsg = '';
 const money = n => { try { return new Intl.NumberFormat(undefined, {style:'currency', currency:S.currency}).format(n); } catch (e) { return Number(n).toFixed(2); } };
 const compact = n => { try { return new Intl.NumberFormat(undefined, {notation:'compact', maximumFractionDigits:1}).format(n); } catch (e) { return Math.round(n); } };
 const sum = a => a.reduce((s, e) => s + e.amount, 0);
+const cellAmt = n => n >= 100000 ? compact(n) : n.toLocaleString(undefined, {maximumFractionDigits: 2});
 const longDate = k => new Date(k + 'T12:00:00').toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 const dirty = () => JSON.stringify(S) !== published;
 
@@ -92,8 +105,9 @@ function render() {
     if (i >= lead + dim && i % 7 === 0) break;
     const d = i - lead + 1;
     if (d < 1 || d > dim) { cells += '<div class="cell off"></div>'; continue; }
-    const k = ds(vy, vm, d), t = sum(S.entries.filter(e => e.date === k));
-    cells += '<button class="cell' + (k === sel ? ' sel' : '') + (k === todayS ? ' today' : '') + '" data-act="pick" data-d="' + k + '"><b>' + d + '</b>' + (t ? '<i>' + compact(t) + '</i>' : '') + '</button>';
+    const k = ds(vy, vm, d), de = S.entries.filter(e => e.date === k), t = sum(de);
+    const np = de.some(e => /not\s*paid/i.test(e.note || '')), pp = de.some(e => /partial/i.test(e.note || ''));
+    cells += '<button class="cell' + (np ? ' np' : pp ? ' part' : t > 0 ? ' paid' : '') + (k === sel ? ' sel' : '') + (k === todayS ? ' today' : '') + '" data-act="pick" data-d="' + k + '"><b>' + d + '</b>' + (t ? '<i>' + cellAmt(t) + '</i>' : '') + '</button>';
   }
   const monthName = new Date(vy, vm, 1).toLocaleDateString(undefined, {month:'long', year:'numeric'});
   const dE = S.entries.filter(e => e.date === sel);
@@ -118,7 +132,7 @@ function render() {
     '</div></div>' +
     (editMode && dirty() ? '<div class="note">You have changes that are not saved to GitHub yet. Tap “Save to GitHub” so viewers can see them.</div>' : '') +
     '<div class="stats"><div class="stat"><span>Total · month</span><b class="pos">' + money(sum(mE)) + '</b></div><div class="stat"><span>Total · selected day</span><b>' + money(sum(dE)) + '</b></div><div class="stat"><span>Entries · month</span><b>' + mE.length + '</b></div></div>' +
-    '<div class="grid"><div class="card"><div class="nav"><button class="ghost" data-act="prev">‹</button><h2>' + monthName + '</h2><button class="ghost" data-act="today">Today</button><button class="ghost" data-act="next">›</button></div><div class="cal">' + cells + '</div></div>' +
+    '<div class="grid"><div class="card"><div class="nav"><button class="ghost" data-act="prev">‹</button><h2>' + monthName + '</h2><button class="ghost" data-act="today">Today</button><button class="ghost" data-act="next">›</button></div><div class="cal">' + cells + '</div><div class="legend"><span class="g">Paid</span><span class="o">Partial payment</span><span class="r">Not paid</span><span>No entry</span></div></div>' +
     '<div class="card"><div class="nav"><h2 style="text-align:left">' + longDate(sel) + '</h2></div><div class="sub" style="margin-bottom:6px">Day total: <b>' + money(sum(dE)) + '</b></div>' + list + form + '</div></div>' +
     (toastMsg ? '<div id="toast">' + esc(toastMsg) + '</div>' : '');
 }
