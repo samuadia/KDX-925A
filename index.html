@@ -4,9 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KDX 925A – Daily Payments Journal</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('kdx925a-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <style>
-:root{--bg:#f4f6f3;--card:#fff;--ink:#1c2522;--mute:#697773;--line:#e2e8e4;--acc:#0f766e;--accbg:#d8f0ec;--on:#fff;--paid:#d9f5e0;--paidb:#a9dfb9;--paidt:#146c3a;--np:#fde3e1;--npb:#f2b5af;--npt:#b3382c;--part:#ffe9d2;--partb:#f6c28f;--partt:#b45309}
-@media (prefers-color-scheme:dark){:root{--bg:#111714;--card:#1a2420;--ink:#e6eeea;--mute:#93a39c;--line:#2a3631;--acc:#4fd1c1;--accbg:#173733;--on:#06201c;--paid:#163a27;--paidb:#2a6b47;--paidt:#6fdc9d;--np:#41201e;--npb:#7a3a35;--npt:#ff9d90;--part:#40291a;--partb:#80512b;--partt:#ffb877}}
+:root{color-scheme:light;--bg:#f4f6f3;--card:#fff;--ink:#1c2522;--mute:#697773;--line:#e2e8e4;--acc:#0f766e;--accbg:#d8f0ec;--on:#fff;--paid:#d9f5e0;--paidb:#a9dfb9;--paidt:#146c3a;--np:#fde3e1;--npb:#f2b5af;--npt:#b3382c;--part:#ffe9d2;--partb:#f6c28f;--partt:#b45309}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#030506;--card:#090e10;--ink:#f2fffd;--mute:#8fb3ad;--line:#16262a;--acc:#2ef2dc;--accbg:#0a2a2a;--on:#021411;--paid:#06251a;--paidb:#14a05a;--paidt:#44ff9a;--np:#2a0a10;--npb:#b8283c;--npt:#ff6b7f;--part:#2a1706;--partb:#c26a12;--partt:#ffb347}
+:root[data-theme="dark"] body{text-shadow:0 0 6px rgba(46,242,220,.22)}
+:root[data-theme="dark"] h1{text-shadow:0 0 14px rgba(46,242,220,.8),0 0 28px rgba(46,242,220,.35)}
+:root[data-theme="dark"] .stat b,:root[data-theme="dark"] .amt,:root[data-theme="dark"] .nav h2{text-shadow:0 0 12px rgba(46,242,220,.7)}
+:root[data-theme="dark"] .stat,:root[data-theme="dark"] .card{box-shadow:0 0 18px rgba(46,242,220,.06)}
+:root[data-theme="dark"] .badge{text-shadow:0 0 8px rgba(46,242,220,.8);box-shadow:0 0 12px rgba(46,242,220,.25)}
+:root[data-theme="dark"] .btn{box-shadow:0 0 16px rgba(46,242,220,.5);text-shadow:none}
+:root[data-theme="dark"] .cell.paid{box-shadow:0 0 10px rgba(68,255,154,.28)}
+:root[data-theme="dark"] .cell.paid i,:root[data-theme="dark"] .cell.paid b{text-shadow:0 0 9px rgba(68,255,154,.85)}
+:root[data-theme="dark"] .cell.part{box-shadow:0 0 10px rgba(255,179,71,.28)}
+:root[data-theme="dark"] .cell.part i,:root[data-theme="dark"] .cell.part b{text-shadow:0 0 9px rgba(255,179,71,.85)}
+:root[data-theme="dark"] .cell.np{box-shadow:0 0 10px rgba(255,107,127,.28)}
+:root[data-theme="dark"] .cell.np i,:root[data-theme="dark"] .cell.np b{text-shadow:0 0 9px rgba(255,107,127,.85)}
+:root[data-theme="dark"] .cell.sel{box-shadow:0 0 14px rgba(46,242,220,.65)}
+:root[data-theme="dark"] .cell.today b{text-shadow:0 0 10px rgba(46,242,220,.9)}
+:root[data-theme="dark"] .legend{display:flex}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select{text-shadow:none}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:16px}
@@ -45,7 +62,6 @@ button{font:inherit;cursor:pointer}
 .legend .g:before{background:var(--paid);border-color:var(--paidb)}
 .legend .r:before{background:var(--np);border-color:var(--npb)}
 .legend .o:before{background:var(--part);border-color:var(--partb)}
-@media (prefers-color-scheme:dark){.legend{display:flex}}
 .cell.today b{color:var(--acc);text-decoration:underline}
 .cell.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .entry{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
@@ -84,7 +100,7 @@ const pad = n => String(n).padStart(2, '0');
 const ds = (y, m, d) => y + '-' + pad(m + 1) + '-' + pad(d);
 const now = new Date(), todayS = ds(now.getFullYear(), now.getMonth(), now.getDate());
 let S = {currency: 'KES', entries: []}, published = '', sel = todayS, vy = now.getFullYear(), vm = now.getMonth();
-let editId = null, delId = null, toastMsg = '';
+let editId = null, delId = null, toastMsg = '', theme = document.documentElement.dataset.theme;
 
 const money = n => { try { return new Intl.NumberFormat(undefined, {style:'currency', currency:S.currency}).format(n); } catch (e) { return Number(n).toFixed(2); } };
 const compact = n => { try { return new Intl.NumberFormat(undefined, {notation:'compact', maximumFractionDigits:1}).format(n); } catch (e) { return Math.round(n); } };
@@ -127,7 +143,7 @@ function render() {
     '<span class="badge">' + (editMode ? 'Edit mode' : 'View only') + '</span>' +
     (editMode ? '<select id="cur" style="width:auto">' + CURS.map(c => '<option' + (c === S.currency ? ' selected' : '') + '>' + c + '</option>').join('') + '</select>' +
       '<button class="btn" data-act="push">Save to GitHub' + (dirty() ? ' •' : '') + '</button>' : '') +
-    '<button class="ghost" data-act="csv">Export CSV</button>' +
+    '<button class="ghost" data-act="theme">' + (theme === 'dark' ? 'Light mode' : 'Dark mode') + '</button><button class="ghost" data-act="csv">Export CSV</button>' +
     (editMode ? '<button class="ghost" data-act="json">Download data.json</button><button class="ghost" data-act="exit">Exit edit mode</button>' : '') +
     '</div></div>' +
     (editMode && dirty() ? '<div class="note">You have changes that are not saved to GitHub yet. Tap “Save to GitHub” so viewers can see them.</div>' : '') +
@@ -185,6 +201,7 @@ document.getElementById('app').addEventListener('click', ev => {
   else if (a === 'today') { sel = todayS; vy = now.getFullYear(); vm = now.getMonth(); render(); }
   else if (a === 'cancel') { editId = null; render(); }
   else if (a === 'exit') { ls.del(EDIT); location.hash = ''; location.reload(); }
+  else if (a === 'theme') { theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme; ls.set('kdx925a-theme', theme); render(); }
   else if (!editMode && a !== 'csv') return;
   else if (a === 'edit') { editId = b.dataset.id; render(); }
   else if (a === 'del') {
