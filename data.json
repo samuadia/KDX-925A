@@ -49,6 +49,13 @@
       "amount": 500,
       "method": "M-Pesa",
       "note": "PARTIAL PAYMENT"
+    },
+    {
+      "id": "emxelcbx7",
+      "date": "2026-12-07",
+      "amount": 1000,
+      "method": "M-Pesa",
+      "note": "paid"
     }
   ]
 }
