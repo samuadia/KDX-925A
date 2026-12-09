@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KDX 925A – Daily Payments Journal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KDX 925A">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('kdx925a-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <style>
 :root{color-scheme:light;--bg:#f4f6f3;--card:#fff;--ink:#1c2522;--mute:#697773;--line:#e2e8e4;--acc:#0f766e;--accbg:#d8f0ec;--on:#fff;--paid:#d9f5e0;--paidb:#a9dfb9;--paidt:#146c3a;--np:#fde3e1;--npb:#f2b5af;--npt:#b3382c;--part:#ffe9d2;--partb:#f6c28f;--partt:#b45309}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#030506;--card:#090e10;--ink:#f2fffd;--mute:#8fb3ad;--line:#16262a;--acc:#2ef2dc;--accbg:#0a2a2a;--on:#021411;--paid:#06251a;--paidb:#14a05a;--paidt:#44ff9a;--np:#2a0a10;--npb:#b8283c;--npt:#ff6b7f;--part:#2a1706;--partb:#c26a12;--partt:#ffb347}
-:root[data-theme="dark"] body{text-shadow:0 0 6px rgba(46,242,220,.22)}
-:root[data-theme="dark"] h1{text-shadow:0 0 14px rgba(46,242,220,.8),0 0 28px rgba(46,242,220,.35)}
-:root[data-theme="dark"] .stat b,:root[data-theme="dark"] .amt,:root[data-theme="dark"] .nav h2{text-shadow:0 0 12px rgba(46,242,220,.7)}
-:root[data-theme="dark"] .stat,:root[data-theme="dark"] .card{box-shadow:0 0 18px rgba(46,242,220,.06)}
-:root[data-theme="dark"] .badge{text-shadow:0 0 8px rgba(46,242,220,.8);box-shadow:0 0 12px rgba(46,242,220,.25)}
-:root[data-theme="dark"] .btn{box-shadow:0 0 16px rgba(46,242,220,.5);text-shadow:none}
-:root[data-theme="dark"] .cell.paid{box-shadow:0 0 10px rgba(68,255,154,.28)}
-:root[data-theme="dark"] .cell.paid i,:root[data-theme="dark"] .cell.paid b{text-shadow:0 0 9px rgba(68,255,154,.85)}
-:root[data-theme="dark"] .cell.part{box-shadow:0 0 10px rgba(255,179,71,.28)}
-:root[data-theme="dark"] .cell.part i,:root[data-theme="dark"] .cell.part b{text-shadow:0 0 9px rgba(255,179,71,.85)}
-:root[data-theme="dark"] .cell.np{box-shadow:0 0 10px rgba(255,107,127,.28)}
-:root[data-theme="dark"] .cell.np i,:root[data-theme="dark"] .cell.np b{text-shadow:0 0 9px rgba(255,107,127,.85)}
-:root[data-theme="dark"] .cell.sel{box-shadow:0 0 14px rgba(46,242,220,.65)}
-:root[data-theme="dark"] .cell.today b{text-shadow:0 0 10px rgba(46,242,220,.9)}
+:root[data-theme="dark"] body{text-shadow:0 0 6px rgba(46,242,220,.11)}
+:root[data-theme="dark"] h1{text-shadow:0 0 14px rgba(46,242,220,.4),0 0 28px rgba(46,242,220,.175)}
+:root[data-theme="dark"] .stat b,:root[data-theme="dark"] .amt,:root[data-theme="dark"] .nav h2{text-shadow:0 0 12px rgba(46,242,220,.35)}
+:root[data-theme="dark"] .stat,:root[data-theme="dark"] .card{box-shadow:0 0 18px rgba(46,242,220,.03)}
+:root[data-theme="dark"] .badge{text-shadow:0 0 8px rgba(46,242,220,.4);box-shadow:0 0 12px rgba(46,242,220,.125)}
+:root[data-theme="dark"] .btn{box-shadow:0 0 16px rgba(46,242,220,.25);text-shadow:none}
+:root[data-theme="dark"] .cell{text-shadow:none}
+:root[data-theme="dark"] .cell.today b{text-shadow:0 0 10px rgba(46,242,220,.45)}
 :root[data-theme="dark"] .legend{display:flex}
 :root[data-theme="dark"] input,:root[data-theme="dark"] select{text-shadow:none}
 *{box-sizing:border-box}

@@ -11,6 +11,7 @@ A calendar-based payments journal that runs on GitHub Pages. No server and no bu
 | `index.html` | The whole app |
 | `data.json` | The saved payments (everyone sees this) |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
+| `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | The app icon and name used when you add it to your home screen |
 
 ## 1. Put it on GitHub
 1. On github.com, click **New repository**. Name it `kdx-925a` (GitHub does not allow spaces in names). Choose **Public**.
