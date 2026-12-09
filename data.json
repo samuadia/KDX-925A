@@ -2,13 +2,6 @@
   "currency": "KES",
   "entries": [
     {
-      "id": "emxabs41b",
-      "date": "2026-12-05",
-      "amount": 1000,
-      "method": "M-Pesa",
-      "note": "Paid"
-    },
-    {
       "id": "emxacqf1m",
       "date": "2026-11-07",
       "amount": 1000,
@@ -53,6 +46,13 @@
     {
       "id": "emxelcbx7",
       "date": "2026-12-07",
+      "amount": 1000,
+      "method": "M-Pesa",
+      "note": "paid"
+    },
+    {
+      "id": "emxfv8i9o",
+      "date": "2026-12-08",
       "amount": 1000,
       "method": "M-Pesa",
       "note": "paid"
