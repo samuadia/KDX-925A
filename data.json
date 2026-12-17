@@ -77,6 +77,13 @@
       "amount": 1000,
       "method": "M-Pesa",
       "note": "paid"
+    },
+    {
+      "id": "emxr9348o",
+      "date": "2026-12-16",
+      "amount": 1000,
+      "method": "M-Pesa",
+      "note": "paid"
     }
   ]
 }
