@@ -91,6 +91,13 @@
       "amount": 1000,
       "method": "M-Pesa",
       "note": "paid"
+    },
+    {
+      "id": "emxvowa5b",
+      "date": "2026-12-18",
+      "amount": 1000,
+      "method": "M-Pesa",
+      "note": "paid"
     }
   ]
 }
